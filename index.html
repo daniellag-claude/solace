@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Solace — a space to feel, reflect and grow together</title>
+<style>
+  :root{
+    --bg:#efe9dd; --card:#fdfbf5; --card2:#f6f1e6;
+    --ink:#3c4233; --muted:#8c8e7d; --line:#e7e1d3;
+    --accent:#6f7d50; --accent-d:#5d6b40; --accent-soft:#e2e7d2;
+    --lav:#e8e3f2; --lav-ink:#6a5f86;
+    --peach:#f3e2d4; --peach-ink:#9c6f4f;
+    --sage:#dde6d2; --sage-ink:#5e6e42;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--bg);
+    display:flex;justify-content:center;-webkit-font-smoothing:antialiased;
+  }
+  .app{width:100%;max-width:440px;min-height:100vh;background:var(--bg);
+    position:relative;padding:14px 16px 92px;}
+  /* generic */
+  .screen{display:none;animation:fade .25s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;
+    box-shadow:0 8px 24px rgba(60,66,51,.06)}
+  h1.brand{font-size:26px;font-weight:600;letter-spacing:-.3px;font-family:Georgia,serif}
+  .leaf{color:var(--accent)}
+  .tagline{color:var(--muted);font-size:14px;margin:2px 0 16px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 4px}
+  .iconbtn{background:transparent;border:0;font-size:20px;cursor:pointer;color:var(--ink);
+    width:40px;height:40px;border-radius:50%}
+  .iconbtn:active{background:var(--card2)}
+  h3{font-size:16px;font-weight:700;margin-bottom:4px}
+  .sub{color:var(--muted);font-size:13px}
+  .btn{border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:600;cursor:pointer;
+    width:100%;transition:.15s}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-soft{background:var(--card2);color:var(--ink)}
+  /* mood row */
+  .moodrow{display:flex;gap:10px;margin-top:14px;overflow-x:auto;padding-bottom:4px}
+  .mood{flex:0 0 auto;text-align:center;background:transparent;border:0;cursor:pointer;width:62px}
+  .mood .bubble{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:26px;margin:0 auto 5px;border:2px solid transparent;transition:.15s}
+  .mood.sel .bubble{border-color:var(--accent);transform:scale(1.05)}
+  .mood .lbl{font-size:11px;color:var(--muted)}
+  /* daily reflection hero */
+  .hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin-bottom:14px;
+    background-image:linear-gradient(135deg,#f4ead9 0%,#e6e3d4 60%,#dde3d0 100%)}
+  .hero h3{font-size:15px}
+  .hero p{font-size:18px;line-height:1.4;margin:8px 0 60px;max-width:78%;font-weight:500}
+  .hero .plant{position:absolute;right:14px;bottom:46px;font-size:40px;opacity:.85}
+  .hero .btn{position:absolute;left:20px;right:20px;bottom:18px;width:auto;background:var(--accent);color:#fff}
+  /* section head */
+  .sechead{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 12px}
+  .sechead .small{margin-top:2px}
+  .link{color:var(--accent);font-size:13px;font-weight:600;background:0;border:0;cursor:pointer}
+  /* circles scroller */
+  .circ-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+  .circ-chip{flex:0 0 auto;width:118px;height:118px;border-radius:50%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:14px;cursor:pointer}
+  .circ-chip .nm{font-size:13px;font-weight:600;line-height:1.2}
+  .circ-chip .ct{font-size:11px;color:var(--muted);margin-top:6px}
+  /* feed posts */
+  .post{background:var(--card);border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:0 8px 24px rgba(60,66,51,.05)}
+  .post .ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .dot{width:30px;height:30px;border-radius:50%;flex:0 0 auto}
+  .post .time{color:var(--muted);font-size:12px}
+  .post .more{margin-left:auto;color:var(--muted);font-size:18px;background:0;border:0;cursor:pointer}
+  .post .body{font-size:15px;line-height:1.5;margin-bottom:10px}
+  .chip{display:inline-block;font-size:12px;padding:5px 11px;border-radius:20px;margin-bottom:12px;font-weight:500}
+  .chip.lav{background:var(--lav);color:var(--lav-ink)}
+  .chip.sage{background:var(--sage);color:var(--sage-ink)}
+  .chip.peach{background:var(--peach);color:var(--peach-ink)}
+  .react{display:flex;align-items:center;gap:18px;border-top:1px solid var(--line);padding-top:11px}
+  .react button{background:0;border:0;cursor:pointer;color:var(--muted);font-size:13px;
+    display:flex;align-items:center;gap:6px}
+  .react button.on{color:var(--accent);font-weight:600}
+  .react .bm{margin-left:auto;font-size:17px}
+  .react button:active{transform:scale(.92)}
+  /* compose */
+  .field{background:var(--card2);border-radius:16px;padding:14px;margin-top:8px}
+  .promptbox{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .promptbox .q{font-size:15px;font-weight:500}
+  .shuffle{background:0;border:0;font-size:18px;cursor:pointer;color:var(--accent)}
+  textarea{width:100%;border:0;background:transparent;font-family:inherit;font-size:15px;color:var(--ink);
+    resize:none;min-height:64px;line-height:1.5}
+  textarea:focus{outline:0}
+  .composetools{display:flex;gap:18px;color:var(--muted);font-size:18px;padding-top:8px;border-top:1px solid var(--line);margin-top:6px}
+  .composetools button{background:0;border:0;cursor:pointer;color:var(--muted);font-size:17px}
+  .radio{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:14px;padding:13px;margin-bottom:9px;cursor:pointer;border:2px solid transparent}
+  .radio.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .radio .ri{width:30px;height:30px;border-radius:50%;background:#d9d3c4;flex:0 0 auto}
+  .radio .rt{font-size:14px;font-weight:600}
+  .radio .rs{font-size:12px;color:var(--muted)}
+  .radio .knob{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+  .radio.sel .knob{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px #fff}
+  /* circles screen */
+  .tabs{display:flex;gap:8px;overflow-x:auto;margin:4px 0 14px;padding-bottom:4px}
+  .tab{flex:0 0 auto;border:0;background:var(--card2);color:var(--muted);padding:9px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer}
+  .tab.sel{background:var(--accent);color:#fff}
+  .crow{display:flex;align-items:center;gap:13px;background:var(--card);border-radius:18px;padding:14px;margin-bottom:11px;box-shadow:0 6px 18px rgba(60,66,51,.05)}
+  .crow .cav{width:44px;height:44px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:22px}
+  .crow .ci{flex:1;min-width:0}
+  .crow .ci .nm{font-size:14px;font-weight:700}
+  .crow .ci .ds{font-size:12px;color:var(--muted);line-height:1.35}
+  .crow .ci .mb{font-size:11px;color:var(--muted);margin-top:3px}
+  .joinbtn{border:0;background:var(--accent);color:#fff;border-radius:14px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;flex:0 0 auto}
+  .joinbtn.joined{background:var(--card2);color:var(--accent)}
+  /* profile */
+  .prof-card{background:linear-gradient(135deg,#eef0e4,#e4ddcd);border-radius:22px;padding:22px;text-align:center;margin-bottom:14px;position:relative}
+  .gear{position:absolute;right:16px;top:16px;color:var(--muted);font-size:18px;background:0;border:0;cursor:pointer}
+  .avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:40px;background:#cdd3bb}
+  .prof-card .nm{font-size:20px;font-weight:700}
+  .prof-card .an{font-size:13px;color:var(--muted);margin-top:2px}
+  .prof-card .qt{font-size:13px;font-style:italic;color:var(--accent-d);margin-top:8px}
+  .stats{display:flex;justify-content:space-around;margin:18px 0 4px}
+  .stat .n{font-size:20px;font-weight:800}
+  .stat .l{font-size:11px;color:var(--muted)}
+  .trend-svg{width:100%;height:120px;margin-top:10px}
+  /* bottom nav */
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;
+    background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;
+    justify-content:space-around;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:30}
+  .navb{background:0;border:0;cursor:pointer;color:var(--muted);font-size:11px;text-align:center;flex:1}
+  .navb .ni{font-size:20px;display:block;margin-bottom:2px}
+  .navb.sel{color:var(--accent)}
+  .navplus{width:50px;height:50px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:28px;border:0;cursor:pointer;
+    box-shadow:0 8px 20px rgba(111,125,80,.45);margin-top:-14px}
+  /* sheet / modal */
+  .sheet-bg{position:fixed;inset:0;background:rgba(40,44,32,.4);z-index:50;display:none;align-items:flex-end;justify-content:center}
+  .sheet-bg.open{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:22px 20px calc(28px + env(safe-area-inset-bottom));
+    animation:up .25s ease}
+  @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+  .sheet h3{font-size:18px;margin-bottom:6px}
+  .sheet .x{float:right;background:0;border:0;font-size:22px;color:var(--muted);cursor:pointer}
+  .res{display:flex;gap:12px;align-items:center;background:var(--card2);border-radius:14px;padding:14px;margin:10px 0;text-decoration:none;color:var(--ink)}
+  .res .ri2{font-size:22px}
+  .res .rn{font-weight:700;font-size:14px}
+  .res .rd{font-size:12px;color:var(--muted)}
+  .res .rcall{margin-left:auto;background:var(--accent);color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;font-weight:600}
+  .full-sheet{position:fixed;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column;
+    max-width:440px;left:50%;transform:translateX(-50%)}
+  .full-sheet.open{display:flex}
+  .fs-top{display:flex;align-items:center;gap:8px;padding:16px;border-bottom:1px solid var(--line)}
+  .fs-prog{height:3px;background:var(--accent);border-radius:3px;width:35%}
+  .fs-body{flex:1;overflow-y:auto;padding:16px 16px 30px}
+  .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:11px 18px;border-radius:30px;font-size:13px;z-index:90;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:30px 10px;line-height:1.6}
+  .replies{margin-top:6px}
+  .reply{background:var(--card2);border-radius:14px;padding:13px;margin-bottom:9px}
+  .reply .body{font-size:14px;line-height:1.5}
+  .reply .time{color:var(--muted);font-size:11px;margin-bottom:5px}
+  .helpbar{display:flex;align-items:center;gap:10px;background:#f3ece1;border:1px solid var(--line);
+    border-radius:16px;padding:13px 15px;margin-bottom:14px;cursor:pointer}
+  .helpbar .ht{font-size:13px;font-weight:600;color:var(--accent-d)}
+  .helpbar .hs{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen active">
+    <div class="topbar">
+      <h1 class="brand">Solace <span class="leaf">✿</span></h1>
+      <button class="iconbtn" onclick="openSupport()" title="Get support">🛟</button>
+    </div>
+    <p class="tagline">a space to feel, reflect and grow together 🌱</p>
+
+    <div class="card">
+      <h3>How are you feeling today?</h3>
+      <div class="moodrow" id="homeMoods"></div>
+    </div>
+
+    <div class="hero">
+      <h3>Daily reflection</h3>
+      <p id="dailyPrompt">What's something you're carrying that you haven't said out loud?</p>
+      <span class="plant">🪴</span>
+      <button class="btn" onclick="openCompose(true)">Share anonymously ✎</button>
+    </div>
+
+    <div class="sechead">
+      <div>
+        <h3>Join a circle</h3>
+        <div class="sub">Find your people. You're not alone.</div>
+      </div>
+      <button class="link" onclick="go('circles')">View all</button>
+    </div>
+    <div class="circ-scroll" id="homeCircles"></div>
+  </section>
+
+  <!-- ============ FEED / GLOBAL WALL ============ -->
+  <section id="feed" class="screen">
+    <div class="topbar">
+      <h1 class="brand" style="font-size:22px">Global wall</h1>
+      <button class="iconbtn" onclick="openSupport()" title="Get support">🛟</button>
+    </div>
+    <p class="tagline">Anonymous reflections from across Solace</p>
+    <div id="feedList"></div>
+  </section>
+
+  <!-- ============ POST DETAIL ============ -->
+  <section id="postDetail" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" onclick="go(lastTab)">←</button>
+      <button class="iconbtn">🔖</button>
+    </div>
+    <div id="postDetailBody"></div>
+    <h3 style="margin:18px 2px 10px">Replies</h3>
+    <div id="replyList" class="replies"></div>
+    <div class="field" style="display:flex;gap:8px;align-items:flex-end">
+      <textarea id="replyInput" placeholder="Offer a kind word..." style="min-height:42px"></textarea>
+      <button class="joinbtn" onclick="sendReply()">Send</button>
+    </div>
+  </section>
+
+  <!-- ============ CIRCLES ============ -->
+  <section id="circles" class="screen">
+    <div class="topbar">
+      <h1 class="brand" style="font-size:24px">Circles <span class="leaf">✿</span></h1>
+      <button class="iconbtn">🔍</button>
+    </div>
+    <div class="tabs" id="circleTabs"></div>
+    <div id="circleList"></div>
+  </section>
+
+  <!-- ============ REFLECTIONS ============ -->
+  <section id="reflections" class="screen">
+    <div class="topbar">
+      <h1 class="brand" style="font-size:24px">Reflections</h1>
+      <button class="iconbtn" onclick="openCompose(false)">✎</button>
+    </div>
+    <p class="tagline">Your private and shared reflections</p>
+    <div id="reflectList"></div>
+  </section>
+
+  <!-- ============ PROFILE ============ -->
+  <section id="profile" class="screen">
+    <div class="prof-card">
+      <button class="gear">⚙️</button>
+      <div class="avatar">🧘🏽‍♀️</div>
+      <div class="nm">Blooming <span class="leaf">🌿</span></div>
+      <div class="an">You remain anonymous</div>
+      <div class="qt">"Progress, not perfection."</div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stReflect">0</div><div class="l">Reflections</div></div>
+        <div class="stat"><div class="n" id="stCircles">0</div><div class="l">Circles</div></div>
+        <div class="stat"><div class="n" id="stReplies">0</div><div class="l">Replies given</div></div>
+        <div class="stat"><div class="n" id="stDays">1</div><div class="l">Days here</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Your emotional trends</h3>
+      <div class="sub">See patterns in your mood over time.</div>
+      <svg class="trend-svg" id="trendSvg" viewBox="0 0 320 120" preserveAspectRatio="none"></svg>
+      <div id="trendLabels" style="display:flex;justify-content:space-between;font-size:16px;padding:0 4px"></div>
+    </div>
+    <div class="helpbar" onclick="openSupport()">
+      <span style="font-size:20px">🛟</span>
+      <div>
+        <div class="ht">Need to talk to someone now?</div>
+        <div class="hs">Crisis lines and support, any time</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav class="nav">
+    <button class="navb sel" data-tab="home" onclick="go('home')"><span class="ni">🏠</span>Home</button>
+    <button class="navb" data-tab="circles" onclick="go('circles')"><span class="ni">👥</span>Circles</button>
+    <button class="navplus" onclick="openCompose(false)">+</button>
+    <button class="navb" data-tab="reflections" onclick="go('reflections')"><span class="ni">📝</span>Reflections</button>
+    <button class="navb" data-tab="profile" onclick="go('profile')"><span class="ni">👤</span>Profile</button>
+  </nav>
+</div>
+
+<!-- ============ COMPOSE FULL SHEET ============ -->
+<div class="full-sheet" id="composeSheet">
+  <div class="fs-top">
+    <button class="iconbtn" onclick="closeCompose()">✕</button>
+    <div style="flex:1;height:3px;background:var(--line);border-radius:3px"><div class="fs-prog"></div></div>
+  </div>
+  <div class="fs-body">
+    <h3 style="font-size:17px">How's your heart today?</h3>
+    <div class="sub">Choose a mood that feels closest.</div>
+    <div class="moodrow" id="composeMoods"></div>
+
+    <h3 style="margin-top:20px;font-size:15px">Want a prompt?</h3>
+    <div class="sub">Use a gentle prompt to help you reflect.</div>
+    <div class="field promptbox">
+      <span class="q" id="composePrompt">What's been the hardest part of your week so far?</span>
+      <button class="shuffle" onclick="shufflePrompt()">🔀</button>
+    </div>
+
+    <h3 style="margin-top:20px;font-size:15px">Share your thoughts</h3>
+    <div class="sub">Write or record a voice note...</div>
+    <div class="field">
+      <textarea id="composeText" placeholder="Let it out. Nobody will know it's you."></textarea>
+      <div class="composetools">
+        <button title="Voice note">🎤</button>
+        <button title="Add image">🖼️</button>
+        <button title="Text">Aa</button>
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px;font-size:15px">Who can see this?</h3>
+    <div class="sub">You remain anonymous</div>
+    <div style="margin-top:10px">
+      <div class="radio sel" data-aud="circle" onclick="pickAud(this)">
+        <div class="ri"></div>
+        <div><div class="rt">My circle</div><div class="rs">People in my circle</div></div>
+        <div class="knob"></div>
+      </div>
+      <div class="radio" data-aud="global" onclick="pickAud(this)">
+        <div class="ri"></div>
+        <div><div class="rt">Global wall</div><div class="rs">Anyone in Solace</div></div>
+        <div class="knob"></div>
+      </div>
+      <div class="radio" data-aud="release" onclick="pickAud(this)">
+        <div class="ri"></div>
+        <div><div class="rt">Release it</div><div class="rs">No replies, just release</div></div>
+        <div class="knob"></div>
+      </div>
+    </div>
+
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin:16px 0 14px;line-height:1.5">
+      Struggling right now? <a href="#" onclick="openSupport();return false" style="color:var(--accent);font-weight:600">Reach out for support →</a>
+    </p>
+    <button class="btn btn-primary" onclick="publish()">Share anonymously ✎</button>
+  </div>
+</div>
+
+<!-- ============ SUPPORT SHEET ============ -->
+<div class="sheet-bg" id="supportSheet">
+  <div class="sheet">
+    <button class="x" onclick="closeSupport()">✕</button>
+    <h3>You don't have to carry this alone 🤍</h3>
+    <div class="sub" style="margin-bottom:6px">If you're in danger or thinking about harming yourself, please reach out now. Real people are ready to help, any time.</div>
+    <a class="res" href="tel:112">
+      <span class="ri2">🚑</span>
+      <div><div class="rn">Emergency</div><div class="rd">Immediate danger</div></div>
+      <span class="rcall">112</span>
+    </a>
+    <a class="res" href="tel:0800567567">
+      <span class="ri2">💬</span>
+      <div><div class="rn">SADAG Suicide Crisis Line</div><div class="rd">24-hour, South Africa</div></div>
+      <span class="rcall">Call</span>
+    </a>
+    <a class="res" href="sms:31393">
+      <span class="ri2">✉️</span>
+      <div><div class="rn">SADAG SMS</div><div class="rd">Text and they'll call you back</div></div>
+      <span class="rcall">31393</span>
+    </a>
+    <a class="res" href="tel:0875574000">
+      <span class="ri2">🩺</span>
+      <div><div class="rn">Hatzolah</div><div class="rd">Community emergency response</div></div>
+      <span class="rcall">Call</span>
+    </a>
+    <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5">
+      Solace is peer support, not a substitute for professional or emergency care.
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- data ---------- */
+const MOODS=[
+  {k:"happy",e:"☀️",l:"Happy",c:"#f7e6c4"},
+  {k:"okay",e:"🌤️",l:"Okay",c:"#dfe7e3"},
+  {k:"anxious",e:"🌧️",l:"Anxious",c:"#dcd8ee"},
+  {k:"overwhelmed",e:"⛈️",l:"Overwhelmed",c:"#cfd2c6"},
+  {k:"calm",e:"😌",l:"Calm",c:"#e7e2d2"},
+  {k:"sad",e:"😔",l:"Sad",c:"#d9dde6"},
+  {k:"stressed",e:"😣",l:"Stressed",c:"#cfc9e6"},
+  {k:"tired",e:"😴",l:"Tired",c:"#e3ddd0"},
+  {k:"hopeful",e:"🌷",l:"Hopeful",c:"#f0dde4"},
+];
+const moodOf=k=>MOODS.find(m=>m.k===k)||MOODS[1];
+
+const PROMPTS=[
+  "What's been the hardest part of your week so far?",
+  "What's something you're carrying that you haven't said out loud?",
+  "What would you say to a friend feeling the way you do right now?",
+  "What's one small thing that helped today?",
+  "What are you needing more of lately?",
+  "What's a thought you keep returning to?",
+  "When did you last feel truly at ease?",
+];
+
+const CIRCLES=[
+  {id:"figuring",nm:"Just figuring life out",ds:"A space for uncertainties, overthinking and questions.",mb:"12.3k",cat:"Lifestyle",e:"🌀",c:"#f3e2d4"},
+  {id:"selfgrowth",nm:"Self growth",ds:"Becoming your best self, one step at a time.",mb:"8.7k",cat:"Growth",e:"🌱",c:"#dde6d2"},
+  {id:"burnout",nm:"Burnout recovery",ds:"Rest, heal and reclaim your energy.",mb:"7.1k",cat:"Growth",e:"🍃",c:"#e2e7d2"},
+  {id:"lonely",nm:"Loneliness & connection",ds:"You are not alone here.",mb:"6.2k",cat:"Emotions",e:"🫂",c:"#f0dde4"},
+  {id:"creativity",nm:"Creativity circle",ds:"For dreamers, makers.",mb:"4.4k",cat:"Lifestyle",e:"🎨",c:"#e8e3f2"},
+  {id:"anxiety",nm:"Living with anxiety",ds:"Calm the noise, together.",mb:"9.8k",cat:"Emotions",e:"🌊",c:"#dcd8ee"},
+  {id:"relationships",nm:"Hearts & relationships",ds:"Love, loss and everything between.",mb:"5.1k",cat:"Relationships",e:"💞",c:"#f3e2d4"},
+];
+const CAT_TABS=["All","Emotions","Growth","Lifestyle","Relationships"];
+
+const SEED_POSTS=[
+  {id:"p1",mood:"stressed",time:"2 hours ago",ts:Date.now()-7.2e6,body:"Some days I feel so motivated and some days I can't even get out of bed. Anyone else feel this?",tag:"Struggling with consistency",chip:"lav",feel:128,hear:96,reactedFeel:false,reactedHear:false,bm:false,audience:"global",replies:[]},
+  {id:"p2",mood:"hopeful",time:"5 hours ago",ts:Date.now()-1.8e7,body:"Learning to choose myself without feeling guilty is my biggest healing journey right now.",tag:"Personal growth",chip:"sage",feel:210,hear:132,reactedFeel:false,reactedHear:false,bm:false,audience:"global",replies:[]},
+  {id:"p3",mood:"calm",time:"Yesterday",ts:Date.now()-9e7,body:"Took a break from everything today and just went on a long walk. It helped more than I expected.",tag:"Self care",chip:"peach",feel:167,hear:89,reactedFeel:false,reactedHear:false,bm:false,audience:"global",replies:[]},
+  {id:"p4",mood:"sad",time:"Yesterday",ts:Date.now()-9.5e7,body:"I just feel so behind in life. Everyone seems to have it together but me. I'm trying so hard not to give up.",tag:"Feeling lost",chip:"lav",feel:231,hear:176,reactedFeel:false,reactedHear:false,bm:false,audience:"global",replies:[
+    {time:"Yesterday",body:"Trust me, you're not alone. We all have our own timeline. Be kind to yourself."},
+    {time:"Yesterday",body:"I was literally feeling the same thing this morning. One day at a time, we got this."}
+  ]},
+];
+
+/* ---------- state ---------- */
+let state=load();
+function load(){
+  try{const s=JSON.parse(localStorage.getItem("solace"));if(s&&s.posts)return s;}catch(e){}
+  return {posts:SEED_POSTS.map(p=>({...p})),moodLog:[],joined:["selfgrowth"],repliesGiven:0,firstSeen:Date.now(),todayMood:null};
+}
+function save(){try{localStorage.setItem("solace",JSON.stringify(state))}catch(e){}}
+
+/* ---------- nav ---------- */
+let lastTab="feed";
+function go(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".navb").forEach(b=>b.classList.toggle("sel",b.dataset.tab===id));
+  if(["home","feed","circles","reflections","profile"].includes(id))lastTab=id;
+  window.scrollTo(0,0);
+  if(id==="feed")renderFeed();
+  if(id==="circles")renderCircles();
+  if(id==="reflections")renderReflections();
+  if(id==="profile")renderProfile();
+}
+
+/* ---------- home ---------- */
+function renderHomeMoods(){
+  const el=document.getElementById("homeMoods");
+  el.innerHTML="";
+  MOODS.slice(0,4).concat([{k:"more",e:"➕",l:"More"}]).forEach(m=>{
+    const b=document.createElement("button");
+    b.className="mood"+(state.todayMood===m.k?" sel":"");
+    b.innerHTML=`<div class="bubble" style="background:${m.c||'#eee9da'}">${m.e}</div><div class="lbl">${m.l}</div>`;
+    b.onclick=()=>{ if(m.k==="more"){openCompose(false);return;} logMood(m.k); };
+    el.appendChild(b);
+  });
+}
+function logMood(k){
+  state.todayMood=k;
+  state.moodLog.push({k,ts:Date.now()});
+  save();renderHomeMoods();
+  toast("Mood logged 🌱");
+}
+function renderHomeCircles(){
+  const el=document.getElementById("homeCircles");
+  el.innerHTML="";
+  CIRCLES.slice(0,4).forEach(c=>{
+    const d=document.createElement("div");
+    d.className="circ-chip";d.style.background=c.c;
+    d.innerHTML=`<div style="font-size:22px;margin-bottom:4px">${c.e}</div><div class="nm">${c.nm}</div><div class="ct">${c.mb} members</div>`;
+    d.onclick=()=>go("circles");
+    el.appendChild(d);
+  });
+}
+
+/* ---------- feed ---------- */
+function renderFeed(){
+  const el=document.getElementById("feedList");
+  el.innerHTML="";
+  const visible=state.posts.filter(p=>p.audience!=="release"&&p.audience!=="private");
+  visible.forEach(p=>el.appendChild(postCard(p)));
+}
+function postCard(p){
+  const m=moodOf(p.mood);
+  const d=document.createElement("div");
+  d.className="post";
+  d.innerHTML=`
+    <div class="ph">
+      <div class="dot" style="background:${m.c}"></div>
+      <span class="time">${p.time}</span>
+      <button class="more">⋯</button>
+    </div>
+    <div class="body">${esc(p.body)}</div>
+    ${p.tag?`<span class="chip ${p.chip||'sage'}">${esc(p.tag)}</span>`:""}
+    <div class="react">
+      <button class="${p.reactedFeel?'on':''}" data-a="feel">🤍 I feel this ${p.feel}</button>
+      <button class="${p.reactedHear?'on':''}" data-a="hear">💬 I hear you ${p.hear}</button>
+      <span class="bm" style="cursor:pointer;color:${p.bm?'var(--accent)':'var(--muted)'}">${p.bm?'🔖':'🏷️'}</span>
+    </div>`;
+  d.querySelector('[data-a="feel"]').onclick=e=>{e.stopPropagation();toggleReact(p,"feel");};
+  d.querySelector('[data-a="hear"]').onclick=e=>{e.stopPropagation();toggleReact(p,"hear");};
+  d.querySelector('.bm').onclick=e=>{e.stopPropagation();p.bm=!p.bm;save();renderFeed();};
+  d.querySelector('.body').onclick=()=>openPost(p.id);
+  return d;
+}
+function toggleReact(p,kind){
+  if(kind==="feel"){p.reactedFeel=!p.reactedFeel;p.feel+=p.reactedFeel?1:-1;}
+  else{p.reactedHear=!p.reactedHear;p.hear+=p.reactedHear?1:-1;}
+  save();
+  if(document.getElementById("feed").classList.contains("active"))renderFeed();
+  if(document.getElementById("postDetail").classList.contains("active"))openPost(p.id);
+}
+
+/* ---------- post detail ---------- */
+let currentPost=null;
+function openPost(id){
+  const p=state.posts.find(x=>x.id===id);if(!p)return;currentPost=p;
+  document.getElementById("postDetailBody").innerHTML="";
+  document.getElementById("postDetailBody").appendChild(postCard(p));
+  const rl=document.getElementById("replyList");rl.innerHTML="";
+  if(!p.replies.length)rl.innerHTML='<div class="empty">No replies yet. Be the first kind voice. 🤍</div>';
+  p.replies.forEach(r=>{
+    const d=document.createElement("div");d.className="reply";
+    d.innerHTML=`<div class="time">${r.time}</div><div class="body">${esc(r.body)}</div>`;
+    rl.appendChild(d);
+  });
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("postDetail").classList.add("active");
+  window.scrollTo(0,0);
+}
+function sendReply(){
+  const t=document.getElementById("replyInput");
+  const v=t.value.trim();if(!v)return;
+  currentPost.replies.push({time:"Just now",body:v});
+  currentPost.hear+=1;
+  state.repliesGiven++;
+  t.value="";save();openPost(currentPost.id);
+  toast("Kindness sent 🤍");
+}
+
+/* ---------- circles ---------- */
+let circleTab="All";
+function renderCircles(){
+  const tabsEl=document.getElementById("circleTabs");tabsEl.innerHTML="";
+  CAT_TABS.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="tab"+(t===circleTab?" sel":"");b.textContent=t;
+    b.onclick=()=>{circleTab=t;renderCircles();};
+    tabsEl.appendChild(b);
+  });
+  const el=document.getElementById("circleList");el.innerHTML="";
+  CIRCLES.filter(c=>circleTab==="All"||c.cat===circleTab).forEach(c=>{
+    const joined=state.joined.includes(c.id);
+    const d=document.createElement("div");d.className="crow";
+    d.innerHTML=`
+      <div class="cav" style="background:${c.c}">${c.e}</div>
+      <div class="ci"><div class="nm">${c.nm}</div><div class="ds">${c.ds}</div><div class="mb">${c.mb} members</div></div>
+      <button class="joinbtn ${joined?'joined':''}">${joined?'Joined':'Join'}</button>`;
+    d.querySelector(".joinbtn").onclick=()=>{
+      if(state.joined.includes(c.id))state.joined=state.joined.filter(x=>x!==c.id);
+      else{state.joined.push(c.id);toast("Welcome to "+c.nm+" 🌿");}
+      save();renderCircles();
+    };
+    el.appendChild(d);
+  });
+}
+
+/* ---------- reflections ---------- */
+function renderReflections(){
+  const el=document.getElementById("reflectList");el.innerHTML="";
+  const mine=state.posts.filter(p=>p.mine);
+  if(!mine.length){el.innerHTML='<div class="empty">Your reflections will live here.<br>Tap ✎ or + to share your first one.</div>';return;}
+  mine.slice().reverse().forEach(p=>el.appendChild(postCard(p)));
+}
+
+/* ---------- profile ---------- */
+function renderProfile(){
+  const mine=state.posts.filter(p=>p.mine).length;
+  document.getElementById("stReflect").textContent=47+mine;
+  document.getElementById("stCircles").textContent=state.joined.length;
+  document.getElementById("stReplies").textContent=89+state.repliesGiven;
+  const days=Math.max(1,Math.ceil((Date.now()-state.firstSeen)/8.64e7));
+  document.getElementById("stDays").textContent=20+days;
+  drawTrend();
+}
+function drawTrend(){
+  // map last moods to a score; fall back to a gentle demo wave
+  const order={overwhelmed:1,sad:1.5,anxious:2,stressed:2,tired:2.5,okay:3,calm:3.5,hopeful:4,happy:4.5};
+  let pts=state.moodLog.slice(-7).map(m=>order[m.k]??3);
+  if(pts.length<3)pts=[2.5,2,3,3.5,2.8,3.8,4];
+  const max=4.5,min=1,W=320,H=120,pad=10;
+  const step=(W-pad*2)/(pts.length-1);
+  const coords=pts.map((v,i)=>[pad+i*step, H-pad-((v-min)/(max-min))*(H-pad*2)]);
+  const path=coords.map((c,i)=>(i?"L":"M")+c[0].toFixed(1)+" "+c[1].toFixed(1)).join(" ");
+  const area=path+` L${coords[coords.length-1][0]} ${H} L${coords[0][0]} ${H} Z`;
+  document.getElementById("trendSvg").innerHTML=`
+    <path d="${area}" fill="rgba(111,125,80,.12)"/>
+    <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${coords.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="3.5" fill="var(--accent)"/>`).join("")}`;
+  const emo=pts.map(v=>v>=4?"😊":v>=3?"🙂":v>=2?"😕":"😔");
+  document.getElementById("trendLabels").innerHTML=emo.map(e=>`<span>${e}</span>`).join("");
+}
+
+/* ---------- compose ---------- */
+let composeMood=null, composeAud="circle";
+function openCompose(fromDaily){
+  composeMood=state.todayMood||null;composeAud="circle";
+  renderComposeMoods();
+  document.querySelectorAll("#composeSheet .radio").forEach(r=>r.classList.toggle("sel",r.dataset.aud==="circle"));
+  if(fromDaily)document.getElementById("composePrompt").textContent=document.getElementById("dailyPrompt").textContent;
+  document.getElementById("composeText").value="";
+  document.getElementById("composeSheet").classList.add("open");
+}
+function closeCompose(){document.getElementById("composeSheet").classList.remove("open");}
+function renderComposeMoods(){
+  const el=document.getElementById("composeMoods");el.innerHTML="";
+  MOODS.forEach(m=>{
+    const b=document.createElement("button");
+    b.className="mood"+(composeMood===m.k?" sel":"");
+    b.innerHTML=`<div class="bubble" style="background:${m.c}">${m.e}</div><div class="lbl">${m.l}</div>`;
+    b.onclick=()=>{composeMood=m.k;renderComposeMoods();};
+    el.appendChild(b);
+  });
+}
+function shufflePrompt(){
+  const el=document.getElementById("composePrompt");
+  const i=PROMPTS.indexOf(el.textContent);
+  el.textContent=PROMPTS[(i+1)%PROMPTS.length];
+}
+function pickAud(el){
+  document.querySelectorAll("#composeSheet .radio").forEach(r=>r.classList.remove("sel"));
+  el.classList.add("sel");composeAud=el.dataset.aud;
+}
+function publish(){
+  const txt=document.getElementById("composeText").value.trim();
+  if(!txt){toast("Write a little something first 🌱");return;}
+  if(composeMood){state.todayMood=composeMood;state.moodLog.push({k:composeMood,ts:Date.now()});}
+  const tagMap={happy:["Gratitude","sage"],hopeful:["Hope","sage"],calm:["Self care","peach"],okay:["Checking in","peach"],
+    anxious:["Anxiety","lav"],stressed:["Under pressure","lav"],overwhelmed:["Overwhelmed","lav"],sad:["Feeling low","lav"],tired:["Running low","peach"]};
+  const tg=tagMap[composeMood]||["Reflection","sage"];
+  const post={id:"u"+Date.now(),mine:true,mood:composeMood||"okay",time:"Just now",ts:Date.now(),
+    body:txt,tag:tg[0],chip:tg[1],feel:0,hear:0,reactedFeel:false,reactedHear:false,bm:false,
+    audience:composeAud,replies:[]};
+  state.posts.push(post);save();
+  closeCompose();
+  if(composeAud==="release"){toast("Released. Let it go 🍃");go("home");}
+  else if(composeAud==="global"){toast("Shared to the global wall 🤍");go("feed");}
+  else{toast("Shared with your circle 🌿");go("reflections");}
+}
+
+/* ---------- support ---------- */
+function openSupport(){document.getElementById("supportSheet").classList.add("open");}
+function closeSupport(){document.getElementById("supportSheet").classList.remove("open");}
+document.getElementById("supportSheet").addEventListener("click",e=>{if(e.target.id==="supportSheet")closeSupport();});
+
+/* ---------- utils ---------- */
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+let toastT;
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* ---------- daily prompt rotates ---------- */
+document.getElementById("dailyPrompt").textContent=PROMPTS[(new Date().getDate())%PROMPTS.length];
+
+/* ---------- init ---------- */
+renderHomeMoods();renderHomeCircles();
+</script>
+</body>
+</html>
